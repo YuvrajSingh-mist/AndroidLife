@@ -2,39 +2,39 @@
 
 # AndroidLife
 
-**Can an AI agent survive a day in the life of a real user?**
+Can an AI agent survive a day in the life of a real user?
 
 [![version](https://img.shields.io/github/v/release/YuvrajSingh-mist/AndroidLife?label=version&sort=semver)](https://github.com/YuvrajSingh-mist/AndroidLife/releases) [![license: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![dataset: CC BY 4.0](https://img.shields.io/badge/dataset-CC_BY_4.0-lightgrey)](LICENSE-DATASET) [![mobilerun 0.6.15](https://img.shields.io/badge/mobilerun-0.6.15-informational)](https://docs.mobilerun.ai/framework/sdk)
 [![Sponsor: GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/YuvrajSingh-mist) [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://ko-fi.com/O7W120DR8R)
 
-[**Leaderboard**](https://androidlife-website.vercel.app/) · [**Arena**](https://androidlife-website.vercel.app/pages/arena.html) · [**530-task dataset**](https://huggingface.co/datasets/YuvrajSingh9886/androidlife-530) · [**60-task public runs**](https://huggingface.co/datasets/YuvrajSingh9886/androidlife-public)
+[Leaderboard](https://androidlife-website.vercel.app/) · [Arena](https://androidlife-website.vercel.app/pages/arena.html) · [530-task dataset](https://huggingface.co/datasets/YuvrajSingh9886/androidlife-530) · [60-task public runs](https://huggingface.co/datasets/YuvrajSingh9886/androidlife-public)
 
 </div>
 
-Real-phone Android agent benchmark: everyday tasks on a live device, scoring **task success** and **phone cost** (battery, thermals, $$, steps). Agents are driven by [MobileRun](https://docs.mobilerun.ai/framework/sdk) / Droidrun over ADB — **pinned to `mobilerun==0.6.15`** (see `pyproject.toml` + `uv.lock`) for reproducible harness behavior.
+Real-phone Android agent benchmark: everyday tasks on a live device, with task success and phone cost (battery, thermals, $$, steps). Agents run via [MobileRun](https://docs.mobilerun.ai/framework/sdk) / Droidrun over ADB. The harness pins `mobilerun==0.6.15` (`pyproject.toml` + `uv.lock`) so runs stay comparable.
 
-Built for **open-weight** models — OpenRouter / any OpenAI-compatible API today, with **on-device SLMs** as the long-term focus. Same harness either way.
+Aimed at open-weight models: OpenRouter or any OpenAI-compatible API today, on-device SLMs long term. Same harness for both.
 
 ## What you get
 
-- **60-task public benchmark** — fully executed on a OnePlus CPH2423. Each task ships trajectory, screenshots/GIF, telemetry, and a **manual-audit** verdict (ground truth for the leaderboard).  
+- 60-task public benchmark, fully executed on a OnePlus CPH2423. Each task includes trajectory, screenshots/GIF, telemetry, and a manual-audit verdict (leaderboard ground truth).  
   Sources: `benchmarks/androidlife-530/AndroidLife_public_v2.json`, `public.md`, `public_vars.local.env`, `multiturn_kb_public.json`.
 
-- **530-task dataset** — 216 easy / 242 medium / 72 hard on a fixed **28-day** schedule across **31 apps**. The schedule is dataset shape (≈10 apps/day), not wall-clock run length. Public 60 is sampled from this set.  
+- 530-task dataset: 216 easy / 242 medium / 72 hard on a fixed 28-day schedule across 31 apps. The schedule is corpus shape (≈10 apps/day), not how long a full run takes. The public 60 is sampled from this set.  
   Sources: `AndroidLife_530_v1.json`, `tasks_530.md`. Spec: [docs/benchmark-spec.md](docs/benchmark-spec.md).
 
-**TEXT** (default) = accessibility tree only. **VISION** = add `--vision` (a11y + screenshot each step). Report them as separate rows.
+TEXT (default) uses the accessibility tree only. VISION adds `--vision` (a11y + screenshot each step). Report the two modes on separate rows.
 
 ## Requirements
 
-- macOS or Linux host with **Python 3.11–3.13** and [`uv`](https://docs.astral.sh/uv/)
+- macOS or Linux host with Python 3.11–3.13 and [`uv`](https://docs.astral.sh/uv/)
 - `adb` (Android platform-tools)
 - A dedicated Android phone with USB or wireless debugging (reference device: OnePlus CPH2423)
-- **MobileRun / Droidrun `0.6.15`** — exact pin (`mobilerun==0.6.15`); do not float to a newer wheel unless you intentionally re-lock and re-validate
+- MobileRun / Droidrun `0.6.15` only (`mobilerun==0.6.15`). Do not float the wheel unless you re-lock and re-validate on purpose.
 - API keys as needed:
-  - `OPENROUTER_API_KEY` — agent via OpenRouter
-  - `OPENAI_API_KEY` — simulated `ask_user` (ASK USER / multi-turn KB tasks)
-  - omit OpenRouter key if you point `--llm-upstream-base` at a **local** OpenAI-compatible server (e.g. llama.cpp)
+  - `OPENROUTER_API_KEY` for the agent via OpenRouter
+  - `OPENAI_API_KEY` for simulated `ask_user` (ASK USER / multi-turn KB tasks)
+  - skip OpenRouter if `--llm-upstream-base` points at a local OpenAI-compatible server (e.g. llama.cpp)
 
 ### Tested hosts
 
@@ -42,14 +42,14 @@ Harness install + public runs have been exercised on:
 
 | Host | Notes |
 |---|---|
-| **MacBook Air (M1, 2020)** | Apple Silicon, local + cloud LLM |
-| **Mac mini (M4, 2025, 16 GB)** | Apple Silicon, local llama.cpp (e.g. Qwen3.5-4B) + cloud LLM |
+| MacBook Air (M1, 2020) | Apple Silicon, local + cloud LLM |
+| Mac mini (M4, 2025, 16 GB) | Apple Silicon, local llama.cpp (e.g. Qwen3.5-4B) + cloud LLM |
 
-Paths below are **repo-relative** — run every command from the cloned `AndroidLife/` root. The only machine-specific value is your ADB serial (`$S`).
+Paths below are repo-relative: run commands from the cloned `AndroidLife/` root. The only machine-specific value is your ADB serial (`$S`).
 
 ## Setup
 
-Everything is **`uv` + `pyproject.toml` + `uv.lock`** — no `pip install -r`, no Poetry.
+Use `uv` + `pyproject.toml` + `uv.lock` (no `pip install -r`, no Poetry).
 Run commands from the repo root so console scripts and relative paths resolve.
 
 ```bash
@@ -84,8 +84,8 @@ make app-audit          # phone has the expected apps
 make smoke-test         # LLM + ADB + one real task (optional)
 ```
 
-`make test-fast` never touches the handset. Tests that *drive* it — launching or
-force-stopping apps, or anything that reaches `reset_app_state` — are skipped
+`make test-fast` never touches the handset. Tests that drive the phone (launching or
+force-stopping apps, or anything that hits `reset_app_state`) are skipped
 unless you opt in:
 
 ```bash
@@ -117,8 +117,8 @@ Keep `$S` exported in that shell (or paste the serial into `--serial` flags).
 
 ## Run the public 60 (operator path)
 
-Full reset/seed runbook: **[docs/device-reset-and-seed.md](docs/device-reset-and-seed.md)**.  
-GUI-only seeds (Chrome history, Photos captions, Gmail, …): **[docs/pre-run-checklist.md](docs/pre-run-checklist.md)**.
+Full reset/seed runbook: [docs/device-reset-and-seed.md](docs/device-reset-and-seed.md).  
+GUI-only seeds (Chrome history, Photos captions, Gmail, …): [docs/pre-run-checklist.md](docs/pre-run-checklist.md).
 
 ### 1. Reset + seed
 
@@ -139,11 +139,11 @@ for d in 1 2 3; do
 done
 ```
 
-Do **not** start a scored run if verify fails. Finish the pre-run checklist in the UI next.
+Do not start a scored run if verify fails. Finish the pre-run checklist in the UI next.
 
 ### 2. Launch the batch
 
-**OpenRouter (cloud) example** — Phoenix optional for tracing:
+OpenRouter (cloud); Phoenix optional for tracing:
 
 ```bash
 RUN_TS=$(date +%Y%m%d-%H%M%S)
@@ -169,7 +169,7 @@ uv run androidlife-tasks \
   # add --no-tracing to skip tracing entirely
 ```
 
-**Local llama.cpp** (OpenAI-compatible server on `:8088`):
+Local llama.cpp (OpenAI-compatible server on `:8088`):
 
 Model-agnostic launcher + flag table: [`scripts/llm/README.md`](scripts/llm/README.md).
 
@@ -219,8 +219,8 @@ tail -f "assets/runs/public/batch-$RUN_TS.log"
 # resume: same --run-root + --resume-from <task_id>
 ```
 
-Resume an interrupted batch with the **same** `--run-root` and `--resume-from <task_id>` (or an explicit remaining `--task-id` list).  
-Flags: [docs/cli-reference.md](docs/cli-reference.md). (`uv run dailybench-tasks` / `androidlife-tasks` remain supported aliases — [docs/naming.md](docs/naming.md).)
+Resume an interrupted batch with the same `--run-root` and `--resume-from <task_id>` (or an explicit remaining `--task-id` list).  
+Flags: [docs/cli-reference.md](docs/cli-reference.md). (`uv run dailybench-tasks` / `androidlife-tasks` remain supported aliases; see [docs/naming.md](docs/naming.md).)
 
 ### 3. Score + file artifacts
 
@@ -240,7 +240,7 @@ uv run scripts/eval/eval_hallucination_controls.py --runs "$RUN_ROOT" --sub publ
 make organize-public
 ```
 
-Then write the narrative manual audit under `reports/public/public-<RUN_TS>.md`. Manual audit is the leaderboard ground truth — official self-report tables are inflated.
+Then write the narrative manual audit under `reports/public/public-<RUN_TS>.md`. Manual audit is leaderboard ground truth; self-report tables in the wild are often inflated.
 
 ## 530-day schedule (optional)
 
@@ -268,14 +268,14 @@ uv run androidlife-tasks --serial "$S" \
 
 ## Docs
 
-- [docs/getting-started.md](docs/getting-started.md) — mental model + artifact map  
-- [docs/device-reset-and-seed.md](docs/device-reset-and-seed.md) — reset + seed commands  
-- [docs/pre-run-checklist.md](docs/pre-run-checklist.md) — UI/cloud seeds ADB cannot plant  
-- [docs/cli-reference.md](docs/cli-reference.md) — flags, detach / resume  
-- [docs/benchmark-spec-public.md](docs/benchmark-spec-public.md) — public 60  
-- [docs/benchmark-spec.md](docs/benchmark-spec.md) — 530 corpus  
-- [docs/evaluation-policy.md](docs/evaluation-policy.md) — grading  
-- [docs/reproducibility.md](docs/reproducibility.md) — what “reproducible” means here  
+- [docs/getting-started.md](docs/getting-started.md): mental model and artifact map  
+- [docs/device-reset-and-seed.md](docs/device-reset-and-seed.md): reset and seed commands  
+- [docs/pre-run-checklist.md](docs/pre-run-checklist.md): UI/cloud seeds ADB cannot plant  
+- [docs/cli-reference.md](docs/cli-reference.md): flags, detach, resume  
+- [docs/benchmark-spec-public.md](docs/benchmark-spec-public.md): public 60  
+- [docs/benchmark-spec.md](docs/benchmark-spec.md): 530 corpus  
+- [docs/evaluation-policy.md](docs/evaluation-policy.md): grading  
+- [docs/reproducibility.md](docs/reproducibility.md): what “reproducible” means here  
 
 ## Website
 
@@ -286,7 +286,7 @@ Site source is the private repo [`androidlife-website`](https://github.com/Yuvra
 
 ## Citation
 
-If you use AndroidLife — the benchmark, leaderboard, tasks, or results — please credit this work and cite it as:
+If you use AndroidLife (benchmark, leaderboard, tasks, or results), cite it as:
 
 ```bibtex
 @software{singh2026androidlife,
@@ -303,11 +303,11 @@ Also see [`CITATION.cff`](CITATION.cff).
 
 ## License
 
-- **Code / harness** (`src/`, scripts, tooling): [Apache License 2.0](LICENSE) — keep the copyright notice and `NOTICE` when you redistribute.
-- **Benchmark datasets & task content** (task definitions, schedules, published evaluation artifacts): [CC BY 4.0](LICENSE-DATASET) — free to use and adapt, including commercially, **with attribution** to Yuvraj Singh (name + link; indicate changes if you modify).
+- Code and harness (`src/`, scripts, tooling): [Apache License 2.0](LICENSE). Keep the copyright notice and `NOTICE` when you redistribute.
+- Benchmark datasets and task content (definitions, schedules, published evaluation artifacts): [CC BY 4.0](LICENSE-DATASET). Use and adapt freely, including commercially, with attribution to Yuvraj Singh (name + link; note changes if you modify).
 
-Academic paper citation is a community norm (use the BibTeX above); CC BY is what legally requires credit when the dataset or task content is shared or adapted.
+Paper citation is a norm in the community (BibTeX above). CC BY is what legally requires credit when dataset or task content is shared or adapted.
 
 ## Fuel the benches
 
-Perf benchmarking burns wall-clock, watts, and a lot of coffee. If these numbers helped you pick a board or a model, fuel the next run: [GitHub Sponsors](https://github.com/sponsors/YuvrajSingh-mist) · [Ko-fi](https://ko-fi.com/O7W120DR8R).
+Benchmarking burns wall-clock, watts, and coffee. If these numbers helped you pick a board or a model: [GitHub Sponsors](https://github.com/sponsors/YuvrajSingh-mist) · [Ko-fi](https://ko-fi.com/O7W120DR8R).

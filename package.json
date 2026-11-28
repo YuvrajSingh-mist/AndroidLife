@@ -1,0 +1,12 @@
+{
+  "name": "androidlife",
+  "private": true,
+  "description": "AndroidLife benchmark repo. npm run launch starts the local website from any folder under this checkout.",
+  "bin": {
+    "androidlife-launch": "./launch"
+  },
+  "scripts": {
+    "launch": "./launch",
+    "start": "./launch"
+  }
+}
