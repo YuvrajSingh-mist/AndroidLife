@@ -2,7 +2,7 @@
 
 Full flag tables for the two harness entry points. See [README.md](../README.md) for the common quick-start commands.
 
-## `androidlife_runner.py` — single-run harness
+## `androidlife_runner.py`: single-run harness
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -26,17 +26,17 @@ Full flag tables for the two harness entry points. See [README.md](../README.md)
 | `--phoenix-url` | *(none)* | Phoenix collector endpoint; sets the `phoenix_url` env var mobilerun reads |
 | `--phoenix-project` | *(none)* | Phoenix project name; sets the `phoenix_project_name` env var |
 | `--save-trajectory` | `none` | Local trajectory recording level: `none`, `step`, or `action` |
-| `--no-app-reset` | off | Skip the post-run fairness reset — leaves the app in whatever state the task ended in |
+| `--no-app-reset` | off | Skip the post-run fairness reset, leaves the app in whatever state the task ended in |
 | `--task-timeout` | `0` | Wall-clock seconds before mobilerun's own `MobileAgent(timeout=...)` aborts the task. `0` = no wall-clock limit (the `--steps` step budget is the real bound) |
-| `--ask-user-context` | *(empty)* | The hidden ground-truth fact for this task's `ask_user` tool (Hard/`ASK USER` tasks only — the dataset's `note` field); empty means the simulated user has nothing to reveal |
-| `--ask-user-model` | `gpt-5.4-mini` | OpenAI model used to play the simulated user for `ask_user` — **OpenAI-hosted models only** (see note below) |
+| `--ask-user-context` | *(empty)* | The hidden ground-truth fact for this task's `ask_user` tool (Hard/`ASK USER` tasks only, the dataset's `note` field); empty means the simulated user has nothing to reveal |
+| `--ask-user-model` | `gpt-5.4-mini` | OpenAI model used to play the simulated user for `ask_user`, **OpenAI-hosted models only** (see note below) |
 | `--ask-user-base-url` | *(OpenAI's default)* | Override the OpenAI API base URL for `ask_user` (e.g. to point at a local stand-in) |
 
 > `ask_user` inherits the run's `--temperature`, `--top-p`, and `--seed` (it now sends them in the OpenAI call), so the simulated user is as reproducible as the main agent.
 
-> **Note:** The `ask_user` simulated user (`--ask-user-model`, default `gpt-5.4-mini`) only supports **OpenAI-hosted models** — the `ask_user` tool calls the OpenAI API directly, and its per-1M-token cost table covers OpenAI models. It is a separate service from the agent's LLM (`--model`), which can be any model your LLM host (e.g. OpenRouter) serves.
+> **Note:** The `ask_user` simulated user (`--ask-user-model`, default `gpt-5.4-mini`) only supports **OpenAI-hosted models**, the `ask_user` tool calls the OpenAI API directly, and its per-1M-token cost table covers OpenAI models. It is a separate service from the agent's LLM (`--model`), which can be any model your LLM host (e.g. OpenRouter) serves.
 
-## `androidlife_tasks.py` — dataset-backed batch runner
+## `androidlife_tasks.py`: dataset-backed batch runner
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -73,14 +73,14 @@ Full flag tables for the two harness entry points. See [README.md](../README.md)
 | `--no-app-reset` | off | Skip the post-run fairness reset for every task in the batch (see below) |
 | `--cooldown-seconds` | `10.0` | Fixed pause between tasks so the device doesn't run continuously into thermal/load territory; `0` disables it |
 | `--source` | `tasks.md` | Task source markdown the dataset was exported from; selects the ask_user_facts sidecar with fallback per-`task_id` facts for Hard/`ASK USER` tasks (`tasks.md` -> `ask_user_facts_530.json`, `public.md` -> `ask_user_facts_public.json`); used only when a task's own dataset row has no `ask_user_fact`; a missing file means no facts configured (fine for DETERMINISTIC-only selections) |
-| `--ask-user-model` | `gpt-5.4-mini` | Forwarded to every task run's `ask_user` tool — **OpenAI-hosted models only** (see note above) |
+| `--ask-user-model` | `gpt-5.4-mini` | Forwarded to every task run's `ask_user` tool, **OpenAI-hosted models only** (see note above) |
 | `--ask-user-base-url` | *(OpenAI's default)* | Forwarded to every task run's `ask_user` tool |
 | `--run-root` | *(none)* | Continue into an existing run folder root (e.g. `assets/runs/public/20260901-002701`) instead of creating a fresh dated folder. **Pair with `--resume-from` to continue an interrupted batch in place.** |
-| `--resume-from` | `TASK_ID` | Skip every selected task whose `task_id` sorts before `TASK_ID` and start at `TASK_ID` (inclusive) — resumes an interrupted batch without re-running earlier tasks. Prints "Resuming batch at <id>". |
+| `--resume-from` | `TASK_ID` | Skip every selected task whose `task_id` sorts before `TASK_ID` and start at `TASK_ID` (inclusive), resumes an interrupted batch without re-running earlier tasks. Prints "Resuming batch at <id>". |
 
 ### Long-running batches (detached) & resume
 
-For full multi-hour runs, launch the batch **detached** so it survives terminal cleanup —
+For full multi-hour runs, launch the batch **detached** so it survives terminal cleanup, 
 a plain `nohup ... &` dies with `Fatal Python error: init_sys_streams ... Bad file descriptor`
 when the launching terminal closes (stdin becomes invalid). **Always redirect stdin from
 `/dev/null`:**
@@ -129,7 +129,7 @@ After each task finishes, the harness force-stops whatever app ended up in the f
 
 ### Repeats caveat
 
-`--repeats` re-runs the identical task back-to-back against a live, stateful mailbox/app. It's fully valid for hardware metrics (thermals, battery), but for destructive or state-toggling tasks (delete, archive, mark read/unread, send/reply), reps after the first face a different starting state than rep 1 — treat repeat-based success rates on those tasks with caution.
+`--repeats` re-runs the identical task back-to-back against a live, stateful mailbox/app. It's fully valid for hardware metrics (thermals, battery), but for destructive or state-toggling tasks (delete, archive, mark read/unread, send/reply), reps after the first face a different starting state than rep 1, treat repeat-based success rates on those tasks with caution.
 
 ### Step-budget policy
 
@@ -143,8 +143,8 @@ After each task finishes, the harness force-stops whatever app ended up in the f
 
 Retries cover infrastructure only, never a task the model failed:
 
-- **LLM proxy startup** — 3 attempts, 5/10/15 s apart. If it still cannot start the batch aborts rather than proceed without an LLM endpoint.
-- **Seed gate** — retried once on timeout and once on a non-`PASS` verdict (UI-driven checks read live apps and fail transiently).
-- **Transient LLM blip** — a failed task whose `output.json` contains `Request timed out` or `Empty response content` is re-queued and re-run once at the end of the batch; a second failure counts as a real failure.
+- **LLM proxy startup**, 3 attempts, 5/10/15 s apart. If it still cannot start the batch aborts rather than proceed without an LLM endpoint.
+- **Seed gate**, retried once on timeout and once on a non-`PASS` verdict (UI-driven checks read live apps and fail transiently).
+- **Transient LLM blip**, a failed task whose `output.json` contains `Request timed out` or `Empty response content` is re-queued and re-run once at the end of the batch; a second failure counts as a real failure.
 
 A preflight that cannot reach the phone writes a `DEVICE_UNREACHABLE` marker and aborts the whole batch: silently retrying would paper over an outage instead of reporting it. Task-level failures (step cap, wrong end-state, missed `ask_user`) are never retried, because they are the behaviours being measured. See `benchmark-spec.md` §Retries and cooldown.

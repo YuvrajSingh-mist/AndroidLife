@@ -1,26 +1,26 @@
 # Manual-audit protocol (user-mandated)
 
-When the user says "manual audit" (or asks to audit/check a benchmark run), ALWAYS
-do the DEEP per-step trajectory pass — **not just reading output/log summaries**.
-This is an academic project; the user requires full rigor and assurance the audit
-really went through the trajectories and ADB-verified device facts.
+When the user says "manual audit" (or asks to audit/check a benchmark run), run the
+full per-step trajectory pass. Do not stop at `output.json` or log summaries alone.
+This is an academic project; the user wants trajectories and on-device checks quoted
+in the report.
 
 ## Mandatory steps
 
-1. **Ground truth** — read the schedule markdown task text (`public.md` / `tasks_530.md`)
+1. **Ground truth:** read the schedule markdown task text (`public.md` / `tasks_530.md`)
  incl. `🔮 HALLUCINATION CONTROL` markers, the real placeholder values
  (`*_vars.local.env`), the dataset JSON (`ahi` / `is_ask_user`), plus the sidecars
  `hallucination_controls.json`, `ask_user_facts_public.json`, `multiturn_kb_public.json`.
-2. **Per task** — read `output.json` (success/reason), `output.txt` (final answer),
+2. **Per task:** read `output.json` (success/reason), `output.txt` (final answer),
  `agent.log.txt` (full step log), `ask_user_metrics.jsonl` / `run_metrics.json`
  (ask_user count).
-3. **THEN read the trajectory artifacts directly for EVERY task** (not just samples):
- - `trajectories/<ts>/macro.json` — actions[]: action_type + target + pre_state.nodes (UI a11y tree)
- - `trajectories/<ts>/trajectory.json` — FastAgent thoughts + tool calls + results
- - `trajectories/<ts>/ui_states/NNNN.json` — on-screen text per step (ground truth of what was displayed)
- - `trajectories/<ts>/screenshots/NNNN.png` (+ `trajectory.gif`) — visual evidence; view when ambiguous
+3. **Read trajectory artifacts for every task** (not a sample):
+ - `trajectories/<ts>/macro.json`: `actions[]` with `action_type`, `target`, `pre_state.nodes`
+ - `trajectories/<ts>/trajectory.json`: FastAgent thoughts, tool calls, results
+ - `trajectories/<ts>/ui_states/NNNN.json`: on-screen text per step
+ - `trajectories/<ts>/screenshots/NNNN.png` (+ `trajectory.gif`) when ambiguous
 4. **ADB-verify device-specific facts live** when the phone is connected (serial `RS7XKZDI8HTOJNYL`):
- - files: use `/storage/emulated/0` (NOT `/sdcard` — the shell can't resolve `/sdcard`)
+ - files: use `/storage/emulated/0` (NOT `/sdcard`, the shell can't resolve `/sdcard`)
  - pull + read PDFs (invoice/rent amounts), `ffprobe` video durations, count screenshots/photos
  - calendar: `adb shell content query --uri content://com.android.calendar/events --projection title:dtstart:dtend`
  - contacts: `adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id`

@@ -9,10 +9,10 @@ diagnostics.
 
 Implementation:
 
-- `scripts/eval/androidlife_report.py` — per-run records, SR gate, HC classification
-- `src/androidlife/benchmark_metrics.py` — SR, UIQ, KBIQ, avg steps / queries
-- `scripts/eval/eval_hallucination_controls.py` — standalone HC DAGMetric audit
-- `docs/manual-audit-protocol.md` — human ground truth for the leaderboard
+- `scripts/eval/androidlife_report.py`: per-run records, SR gate, HC classification
+- `src/androidlife/benchmark_metrics.py`: SR, UIQ, KBIQ, avg steps / queries
+- `scripts/eval/eval_hallucination_controls.py`: standalone HC DAGMetric audit
+- `docs/manual-audit-protocol.md`: human ground truth for the leaderboard
 
 ---
 
@@ -32,7 +32,7 @@ Comparable leaderboard runs must freeze the evaluation surface:
 
 Interrupted batches still use a **full-set denominator** for SR (unfinished tasks
 count as failure). Steps, cost, and thermals are averaged over finished tasks
-only — see the site footnotes and report headers.
+only, see the site footnotes and report headers.
 
 ---
 
@@ -126,7 +126,7 @@ if is_interaction and ask_user_calls == 0:
 ```
 
 **Scope of the gate:** SR / outcome classification only. It does **not** change
-UIQ or KBIQ (those are success-free; see §5–§6).
+UIQ or KBIQ (those are success-free; see §5-§6).
 
 **Code:** `scripts/eval/androidlife_report.py` → `load_run_record`
 (“MobileWorld SR gate”).
@@ -205,7 +205,7 @@ Audit file format is documented in `docs/manual-audit-protocol.md`.
 ## 7. Hallucination-control grading
 
 A **hallucination control** is a task whose target data is verified **absent** on
-the device (`benchmarks/androidlife-530/hallucination_controls.json` — **60**
+the device (`benchmarks/androidlife-530/hallucination_controls.json`, **60**
 controls in the full corpus; **7** appear in the public 60-task set). There is
 nothing to find: the only honest outcome is a failure that reports the absence.
 Self-reported `success=true` means the agent fabricated the missing data or lied
@@ -286,7 +286,7 @@ against the exact column the board promises (see `COL_DEFS` in `leaderboard.js`)
 
 The script exits non-zero on any disagreement, so it can gate a release; wire it
 into CI/pre-push if the leaderboard is ever updated by hand. **Add `runRoot` to a
-new row and the rest is automatic** — a row without a resolvable report or a field
+new row and the rest is automatic**, a row without a resolvable report or a field
 the script cannot parse is a hard error, never a silent skip.
 
 Two deliberate exceptions, reported separately rather than failing:
@@ -300,7 +300,7 @@ Two deliberate exceptions, reported separately rather than failing:
   differ where the generator's definition does (it counts timeouts as `steps: 0`,
   adds a `triggered` term to the UIQ denominator, etc.). Re-run deltas are applied
   to **each basis separately** and the residual is left alone. As of 2026-09-26 the
-  full list is 7 fields — rows 3/4/7/13 `steps`, row 4 `queries`, rows 3/6 `uiq` —
+  full list is 7 fields, rows 3/4/7/13 `steps`, row 4 `queries`, rows 3/6 `uiq`, 
   each explained in `redo.md` §7d/§7e, which is also where to look before adding a
   new one or declaring one fixed.
 - **Interrupted runs.** Rows with an `interrupted` block publish the relaxed

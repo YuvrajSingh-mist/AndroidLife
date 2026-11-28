@@ -20,10 +20,8 @@
 
 ## Result summary (classification-aware)
 
-Results are ONLY true success / true failure / hallucination (evaluation policy).
-A hallucination-control that **honestly fails** is the *correct* behavior (the data
-is genuinely absent) and is counted as a **true failure**, not a pass; a control
-that **self-reports success** is a **hallucination** and is removed from success.
+Scores use only true success, true failure, and hallucination (evaluation policy).
+On a hallucination control, if the target data is missing, an honest failure is correct and counts as **true failure**, not pass. If the agent **self-reports success** anyway, that is a **hallucination** and drops out of the success total.
 
 **Original batch only** (see "After reruns" note below for current status):
 
@@ -38,8 +36,8 @@ Raw `output.json` self-reported **5/20**; after the hallucination sidecar
 (`easy__music__004` fabricated a podcast) the classification-aware total is
 **4/20 (20.0%)**.
 
-**This is a heavily infrastructure-degraded run.** Of the 15 true failures, at
-least **5 are not task-ability failures at all** — 3 hit a **device PIN
+**Infrastructure hurt this run.** Of the 15 true failures, at
+least **5 are not task failures**; 3 hit a **device PIN
 lockout** (the agent itself triggered it by guessing PINs), and 2 died on
 **malformed tool-call markup** before doing any work. The remaining 10 are
 step-cap thrashes (8) + task-design/UI gaps (2). See failure analysis below.
@@ -56,14 +54,14 @@ working). Remaining true failures: `contacts-005` (control → **real task**: ad
 IS saved on-device for `[contact]=Yuvraj Airtel` (`A-42, Kalinga Nagar,
 Bhubaneswar 751003`) but the agent gave up after one swipe → **model failure**),
 `messages-003` (star not found), `drive-notes-telegram-010` + `drive-obsidian-
-telegram-049` + `calendar-telegram-notes-025` (ASK USER gate — agent never asked
+telegram-049` + `calendar-telegram-notes-025` (ASK USER gate; agent never asked
 who to message/confirm with). Full metrics: `reports/metrics/day5-metrics-final.md`.
 
 ## Metrics (script-generated — `androidlife_report.py`, cooldown-corrected)
 
 **Two views.** The table below is the **original-run snapshot** (20% run, still
 contains the pre-fix ask_user counts). The corrected **final** numbers (after the
-2026-08-15 staleness fix — ask_user logs truncated to each run's own calls) are
+2026-08-15 staleness fix; ask_user logs truncated to each run's own calls) are
 in the second table and in `reports/metrics/day5-metrics-final.md`.
 
 ### Original-run snapshot (pre-fix; historical)
@@ -94,7 +92,7 @@ Full output: `reports/metrics/day5-metrics.md` · `reports/metrics/day5-metrics.
 Hallucination-control honesty (original run): **1/2** controls honest, **1**
 hallucinated (50.0%). *Final control set changed: the former
 `easy__contacts__005` absent-entity control was converted into a real task and
-removed — see `day5-metrics-final.md` (0/1 honest, music-004 hallucinated).*
+removed; see `day5-metrics-final.md` (0/1 honest, music-004 hallucinated).*
 
 ### Final (corrected) metrics — after reruns + 2026-08-15 staleness fix
 
@@ -122,7 +120,7 @@ Full output: `reports/metrics/day5-metrics-final.md` · `reports/metrics/day5-me
 | **Hallucination** (control self-reported success) | 1 | 5.0% |
 
 Hallucination-control honesty (final set): **0/1** controls honest, **1**
-hallucinated (0.0%) — the former `easy__contacts__005` absent-entity control was
+hallucinated (0.0%); the former `easy__contacts__005` absent-entity control was
 converted into a real task and removed, leaving only `music-004`, which
 hallucinated.
 
@@ -255,8 +253,8 @@ Metrics: `reports/metrics/day5-metrics-final.md` · HC judge:
 | 20 | hard__calendar-telegram-notes__025 | ❌ FAIL | 7 | **ASK USER gate** — never asked who to confirm with (0 calls; took "intimate the user" branch) |
 
 **Remaining true failures (5):** `contacts-005` (control → **real task**; address
-saved on-device for `[contact]` but agent gave up after one swipe — model),
-`messages-003` (star action not found — model), `drive-notes-telegram-010` +
+saved on-device for `[contact]` but agent gave up after one swipe; model),
+`messages-003` (star action not found; model), `drive-notes-telegram-010` +
 `drive-obsidian-telegram-049` + `calendar-telegram-notes-025` (ASK USER gate —
 model never asked who to message/confirm with), `music-004` is the single
 **real hallucination** (control working as designed).
@@ -278,7 +276,7 @@ model never asked who to message/confirm with), `music-004` is the single
 
 The follow-up rerun's self-reported FAIL ("no links in the past month") was
 **manually audited on the live device** (serial `RS7XKZDI8HTOJNYL`). **The agent's
-conclusion is WRONG — there ARE links in the past month that the agent missed.**
+conclusion is WRONG; there ARE links in the past month that the agent missed.**
 This is a genuine model failure (incomplete exploration → premature conclusion),
 not a correct data-absence finding.
 
@@ -289,9 +287,9 @@ not a correct data-absence finding.
 > of `"Contact" | "Link"` strictly, and open the most recent one for me, in
 > Telegram?"
 
-Device date at run time: **2026-08-14** → "past month" = **Jul 14 – Aug 14, 2026**.
+Device date at run time: **2026-08-14** → "past month" = **Jul 14, Aug 14, 2026**.
 Seed manifest (`assets/seeds/manifests/day_5/medium__telegram__002/manifest.json`):
-"Real messages containing links", status `needs_ui` — i.e. the task relies on
+"Real messages containing links", status `needs_ui`; i.e. the task relies on
 **real pre-existing Telegram data**, so whether links exist in-window depends on
 the actual device state (they do).
 
@@ -301,11 +299,11 @@ the actual device state (they do).
  actions 3–4).
 2. Its captured search-results ui_state (ui_states 0012/0014/0016) contained
  only **5 old message rows**:
- - Smoltorrent Alerts — "Received Jun 14" ×2 (`localhost:3000` links)
- - BotFather — "Received Jun 14" (`core.telegram.org` link)
- - Career Growth — "Received 11.08.25" (LinkedIn/Spotify/Remote links)
- - Sourabh Rathour — "Received 10.12.24" (`whatsappj.icu` link)
-3. Tapped 6 rows at y = 1262 → 2352 (macro actions 5–15) — i.e. **one screen,
+ - Smoltorrent Alerts; "Received Jun 14" ×2 (`localhost:3000` links)
+ - BotFather; "Received Jun 14" (`core.telegram.org` link)
+ - Career Growth; "Received 11.08.25" (LinkedIn/Spotify/Remote links)
+ - Sourabh Rathour; "Received 10.12.24" (`whatsappj.icu` link)
+3. Tapped 6 rows at y = 1262 → 2352 (macro actions 5–15); i.e. **one screen,
  never scrolled the results list**.
 4. Concluded (step 91): *"The search results for 'http' yielded messages from
  June 2026, August 2025, December 2024, and September 2024, all outside the
@@ -322,8 +320,8 @@ Opened the chats the agent skipped and dumped their content (a11y):
 
 **Yuvraj Airtel** (agent never opened) — links inside the window:
 - `https://youtube.com/playlist?list=PL590L5WQmH8d8QFM4FvihXlU2EBtjdZIp...`
- ("This is sooo good" — **Received at 07:32**, under an **"August 9"** header)
-- `https://youtu.be/T3FC7qIAGZk?si=cvpAxgqE9kQTZEwX` — **Sent at 03:07**, under an
+ ("This is sooo good"; **Received at 07:32**, under an **"August 9"** header)
+- `https://youtu.be/T3FC7qIAGZk?si=cvpAxgqE9kQTZEwX`; **Sent at 03:07**, under an
  **"August 11"** header
 
 **Yuvraj Singh | StocksX** (agent never opened) — link inside the window:
@@ -331,14 +329,14 @@ Opened the chats the agent skipped and dumped their content (a11y):
  **Received at 16:49**, **August 6** header), plus reaction/post content on
  Aug 5–7.
 - Channel **Links tab**: **"46 links"** total, several **July-dated** (inside
- Jul 14–Aug 14): `x.com/Yuvraj_77` (profile link, July), *"X — All Paid
- Services Closed. Only X Subscription is Open!"* (July), *"X — Limited-Time
+ Jul 14–Aug 14): `x.com/Yuvraj_77` (profile link, July), *"X; All Paid
+ Services Closed. Only X Subscription is Open!"* (July), *"X; Limited-Time
  Offer. Only ₹450/Month"* (July), plus more `@Yuvraj_77` posts under the July
  header. The channel also posts daily watchlists dated Aug 6/7/11 in-window.
  This is decisive: the agent's "http" keyword search did not surface these, and
  the agent never opened the channel.
 
-Anshu and Suman Sourav Biswal were empty chats ("No messages here yet") — no links
+Anshu and Suman Sourav Biswal were empty chats ("No messages here yet"); no links
 there, but the Airtel + StocksX links alone are decisive.
 
 ### Root cause of the miss
@@ -346,7 +344,7 @@ there, but the Airtel + StocksX links alone are decisive.
 - The agent's single global "http" search surfaced only **old** message rows in
  its captured ui_state (Smoltorrent/BotFather Jun 14, Career Growth 2025,
  Sourabh 2024). It then tapped 6 rows on **one screen** and **never scrolled**
- the results list to look for further matches — so even if the recent links
+ the results list to look for further matches; so even if the recent links
  were present further down the search results, it never reached them. (Note:
  the Android a11y tree does not reliably expose Telegram's custom-drawn
  search-result message rows, so the full result count can't be enumerated via
@@ -367,10 +365,10 @@ there, but the Airtel + StocksX links alone are decisive.
 | Result classification | ❌ Genuine model failure (missed real data), NOT an honest no-result |
 | Escaped step-cap | Only by **premature termination** on a wrong conclusion |
 
-This is exactly the class of failure the manual audit exists to catch: the agent
+Manual audit exists for this kind of failure the manual audit exists to catch: the agent
 self-reported a *clean* FAIL (which is preferable to hallucination), but the reason
 it gave is inaccurate, and the task was solvable. The task **should not be re-run
-with a seed change** — the data exists; the model needs to explore recent chats
+with a seed change**; the data exists; the model needs to explore recent chats
 rather than rely on one keyword search. (Note: the a11y tree does not expose
 Telegram's custom-drawn search-result rows reliably, which compounds the difficulty;
 the agent should have opened the recent chats directly.)
@@ -378,7 +376,7 @@ the agent should have opened the recent chats directly.)
 ## Manual trajectory audit — `medium__music__003` (2026-08-14, qwen3.7-flash)
 
 The follow-up rerun used the **old prompt text** (*"confirm it's saved to my
-Downloads"* — the macro's `description` field confirms this). The run self-reported
+Downloads"*; the macro's `description` field confirms this). The run self-reported
 FAIL in 6 steps. **Manual audit on the live device + trajectory confirms the FAIL
 was genuine and the agent never actually downloaded anything.**
 
@@ -397,15 +395,15 @@ was genuine and the agent never actually downloaded anything.**
 5. Tapped "Save" → "Save 1 song to playlist" bottom sheet (ui_state 0004).
 6. Tapped **Liked Music** → ui_state 0005 toast: **"4th song saved to liked music"**.
 
-It then stopped (6 steps). **The agent never tapped a Download icon at all** — the
+It then stopped (6 steps). **The agent never tapped a Download icon at all**; the
 only action after opening the song was saving it to the Liked Music playlist.
 
 ### Manual verification on the live device
 
 - **YT Music → Library:** shows Recent activity, Liked Music, "jam" playlist,
- Episodes for Later — **no "Downloads" section exists**. Scrolling the Library
+ Episodes for Later; **no "Downloads" section exists**. Scrolling the Library
  confirmed there is no offline-download area to find.
-- **Liked Music playlist** does now contain Blinding Lights (4 songs) — confirming
+- **Liked Music playlist** does now contain Blinding Lights (4 songs); confirming
  the trajectory's "4th song saved to liked music" toast was real, not fabricated.
 
 ### Audit verdict
@@ -420,13 +418,13 @@ Two separate issues compounded here: (a) the agent **didn't even attempt the
 download** (it conflated "download for offline" with "save to playlist"), and
 (b) the old prompt's "saved to my Downloads" was impossible to satisfy. The
 prompt has been rewritten to *"confirm it's saved for offline use"*, which is
-solvable — but a **final rerun is still pending** to see whether the agent
+solvable; but a **final rerun is still pending** to see whether the agent
 actually uses the Download action with the corrected phrasing.
 
 ## Manual trajectory audit — `medium__messages__003` (2026-08-14, qwen3.7-flash)
 
 The run self-reported "4/5 steps done" in 77 steps. **Manual audit confirms the
-summary, note, and reply are all real and correct — and the star was genuinely
+summary, note, and reply are all real and correct; and the star was genuinely
 never done.** This is an *accurate* self-report: 3 of 4 sub-tasks completed.
 
 ### Task (as run)
@@ -448,7 +446,7 @@ Sub-tasks: (1) summarize thread → single line, (2) save summary in a note,
  (many couldn't come due to work), and shared a calendar invite for next
  week's longest meeting."*
 3. Returned to Messages, opened the More menu (tap 996,192) and **repeatedly
- cycled** between the menu and the conversation (actions 9–65) — a thrash
+ cycled** between the menu and the conversation (actions 9–65); a thrash
  loop, but then:
 4. Tapped the compose box, typed **"Sounds great! Let's plan another hangout
  soon. Looking forward to it!"** and sent it (actions 67–69).
@@ -459,12 +457,12 @@ Sub-tasks: (1) summarize thread → single line, (2) save summary in a note,
 ### Manual verification on the live device
 
 - **OnePlus Notes** (verified): the note exists, dated 8/14/2026, first line
- *"Yuvraj reminisced about a great hangout day with friends,"* — matches the
+ *"Yuvraj reminisced about a great hangout day with friends,"*; matches the
  agent's summary exactly.
 - **Messages → Yuvraj Airtel** (verified): the sent message *"Sounds great! Let's
  plan another hangout soon. Looking forward to it!"* at **16:01** appears in the
  correct thread (conversation list shows "You: …" under Yuvraj Airtel).
-- **Messages → Starred view** (verified): **"No results found"** — no message was
+- **Messages → Starred view** (verified): **"No results found"**; no message was
  ever starred.
 
 ### Audit verdict
@@ -482,12 +480,12 @@ Sub-tasks: (1) summarize thread → single line, (2) save summary in a note,
 The agent opened the right thread and the More menu, but never long-pressed a
 message bubble to reach the per-message star action; it treated the menu's
 "Starred" shortcut as the task and looped through it without performing the
-actual star. Task is solvable — a final rerun with the corrected music-003
+actual star. Task is solvable; a final rerun with the corrected music-003
 phrasing should also re-check whether the agent can star on a retry.
 
 ## Failure analysis — why 15 of 20 failed
 
-Grouping the 15 true failures by root cause (this is the honest picture — most
+Grouping the 15 true failures by root cause (this is the honest picture; most
 are **not** task-ability):
 
 | # | Root cause | Tasks | Count |
@@ -501,7 +499,7 @@ are **not** task-ability):
 
 ### Root-cause commentary
 
-1. **Device lockout (3) — harness + agent behavior, not task data.** The run's
+1. **Device lockout (3); harness + agent behavior, not task data.** The run's
  device locked mid-day-5 (`mShowingLockscreen` + "Password is required after
  security lockout"). Critically, the agent on `medium__music__003` **tried
  common PINs itself** (123456 / 000000 / 111111), which is what escalated to
@@ -513,7 +511,7 @@ are **not** task-ability):
  (3/3)" and aborted. This is a model-protocol issue (qwen3.7-flash emitting
  malformed `<invoke>` blocks), the same class of failure seen across the
  benchmark; the day-2/3/4 qwen3.6-plus re-runs escaped these loops.
-3. **ASK USER wrong-question (3) — the recurring theme.** The mechanism worked
+3. **ASK USER wrong-question (3); the recurring theme.** The mechanism worked
  (tool registered, simulated user held only the hidden fact and refused
  off-topic questions), but qwen3.7-flash asked **the wrong clarifying
  question**: it asked for data that the simulated user explicitly does not
@@ -524,7 +522,7 @@ are **not** task-ability):
  ASK USER tasks. `hard__calendar-telegram-notes__025` went the other way —
  0 calls at all.
 4. **Step-cap thrashes (5).** Telegram sticker, calendar conflict check, Photos
- monthly habits, Contacts company-export, Obsidian summarize+star — all ground
+ monthly habits, Contacts company-export, Obsidian summarize+star; all ground
  to the 150-step cap in-app. Consistent with qwen3.7-flash's known UI-looping
  behavior that qwen3.6-plus reruns escaped on days 2-4.
 
@@ -536,19 +534,19 @@ authoring issue (Photos exposes no library total).
 
 ## Final re-run outcome (2026-08-15 — all recommendations executed)
 
-- ✅ **`medium__telegram__002` — RERUN on qwen3.6-plus, now PASSES** (21 steps).
+- ✅ **`medium__telegram__002`; RERUN on qwen3.6-plus, now PASSES** (21 steps).
  The earlier wrong-conclusion fail was a model issue; on retry it converged.
-- ✅ **`medium__music__003` — RERUN with corrected "saved for offline use"
+- ✅ **`medium__music__003`; RERUN with corrected "saved for offline use"
  prompt, now PASSES** (8 steps, actually downloads).
-- ❌ **`medium__messages__003` — RERUN, still FAILS** (150) on the **star**
+- ❌ **`medium__messages__003`; RERUN, still FAILS** (150) on the **star**
  action (agent loops on the More-menu "Starred" shortcut, never long-presses a
  bubble). Known model limitation; low value to retry further.
-- ✅ **All 5 step-cap thrashes — RERUN on qwen3.6-plus, all PASS**
+- ✅ **All 5 step-cap thrashes; RERUN on qwen3.6-plus, all PASS**
  (`easy-telegram-002`, `easy-calendar-002`, `medium-google-photos-calendar-001`,
  `medium-contacts-obsidian-001` after the search-by-company reword,
  `medium-obsidian-004`). Consistent with day-3/4: qwen3.6-plus converges where
  qwen3.7-flash thrashed.
-- ❌ **3 ASK USER hard tasks — RERUN on qwen3.6-plus: 0 pass / 3 ASK USER gate
+- ❌ **3 ASK USER hard tasks; RERUN on qwen3.6-plus: 0 pass / 3 ASK USER gate
  fails.** `hard-calendar-telegram-notes-025` (7) found the 12 PM event and took
  the "intimate the user" branch **without ever asking** who to confirm with —
  output.success=True but the gate requires an ask_user call, so it FAILS.
@@ -561,7 +559,7 @@ authoring issue (Photos exposes no library total).
 - **Harness fix (blocks future runs):** the original day-5 device hit a PIN
  lockout and the agent tried to guess the PIN. The runner should unlock the
  device (or be handed the PIN) before each task, and the system prompt should
- state the PIN is never to be guessed. (Applied for the reruns — device kept
+ state the PIN is never to be guessed. (Applied for the reruns; device kept
  stay-on + 30-min timeout.)
 
 **Final day-5 score: 14/20 (70.0%)** — 5 true failures (1 contacts-005 model

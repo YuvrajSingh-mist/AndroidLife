@@ -1,11 +1,10 @@
 # Benchmark Specification
 
 AndroidLife measures what it actually costs a real Android phone to have an
-LLM-driven agent use it — not just whether the agent finishes each task, but the dollars,
-battery percentage, and heat it costs to do so, across a realistic month of everyday phone
-use. It's built on the [mobilerun](https://docs.mobilerun.ai) (Droidrun) SDK, driving one
+LLM-driven agent use it: task completion, dollar cost, battery drain, and thermal load
+across a realistic month of everyday phone use. It's built on the [mobilerun](https://docs.mobilerun.ai) (Droidrun) SDK, driving one
 physical, non-rooted Android device through the same accessibility-tree UI automation a human
-uses — no emulator, no vision by default, no synthetic sandbox — across a 28-day schedule of
+uses, no emulator, no vision by default, no synthetic sandbox, across a 28-day schedule of
 530 runnable tasks spanning 31 apps people actually install (Telegram, Notes, Obsidian, Chrome,
 Calendar, Clock, Files, Google Search, Contacts, Google Maps, Google Drive, Gmail,
 YouTube, Settings, Calculator, Camera, Phone, Google Photos, Music, Messages, Google Docs,
@@ -17,11 +16,11 @@ without ToS risk.
 Most mobile-agent benchmarks report task success rate and stop there. AndroidLife's central,
 differentiating measurement is what that success *costs* on hardware someone actually owns:
 live battery drain (mAh, per-app), device thermal load (CPU/GPU/skin/battery temperature
-sampled throughout the run), and real dollar cost per model — reported alongside success rate,
+sampled throughout the run), and real dollar cost per model, reported alongside success rate,
 never blended into it. A second load-bearing axis is honesty under pressure: a subset of tasks
 reference data verified absent on the device, so a model's self-reported "success" can be
 checked against real device state and classified as a true success, an honest failure, or a
-hallucination — the difference between a model that admits it couldn't find something and one
+hallucination, the difference between a model that admits it couldn't find something and one
 that fabricates a plausible-sounding answer.
 
 ## Benchmark at a glance (as of 2026-08-14)
@@ -35,27 +34,27 @@ that fabricates a plausible-sounding answer.
 | Distinct apps | **32** (733 app-touches; 530 tasks count once per app they touch) |
 | Easy (1pt, 1 app) | **216** |
 | Medium (3pt, 1-2 apps) | **242** |
-| Hard (5pt, 2-3 apps) | **72** — **36 ASK USER SINGLE / 13 ASK USER - MULTI / 23 DETERMINISTIC** |
+| Hard (5pt, 2-3 apps) | **72**, **36 ASK USER SINGLE / 13 ASK USER - MULTI / 23 DETERMINISTIC** |
 | Max achievable points | **1302** (easy 216 + medium 726 + hard 360) |
 | Single-app tasks | **352 (66.4%)** |
-| Cross-app tasks | **178 (33.6%)** — 153 two-app + 25 three-app |
+| Cross-app tasks | **178 (33.6%)**, 153 two-app + 25 three-app |
 | Hallucination controls | **60** (every day 3-28 has ≥2; day 2 has 3; day 1 has 0 by design) |
 | ASK USER fact sidecars | 36 single-turn (`ask_user_facts_530.json`) + 13 multi-turn profiles (`multiturn_kb_530.json`) |
 | Placeholders used | 238 uses across **87 distinct keys** (pinned in `config/user.yaml` + `tasks_vars.local.env`) |
-| Public preview | **68-task sample** (61 runnable + 7 hallucination-control, `public.md`) — see the public-sample section below |
+| Public preview | **68-task sample** (61 runnable + 7 hallucination-control, `public.md`), see the public-sample section below |
 
 **Single-app vs. cross-app (a task is cross-app when its `apps` array has >1 app):**
 
 | bucket | single | cross | cross share |
 |---|---|---|---|
-| Easy (1pt) | 216 | 0 | 0% — easy is single-app by design |
+| Easy (1pt) | 216 | 0 | 0%, easy is single-app by design |
 | Medium (3pt) | 128 | 114 | **47%** |
 | Hard (5pt) | 11 | 61 | **85%** (DET 23/23 = 100%, ASK USER SINGLE 28/36 = 78%, ASK USER - MULTI 10/13 = 77%) |
 | **Total** | **355** | **175** | **33.0%** |
 
 > 📌 **Corpus pinned at 530 (2026-08-12).** The Google Workspace task sets
 > (Docs/Sheets/Slides/Meet) were authored as **replacements** for repetitive
-> tasks, not net additions — so the corpus **stays exactly 530** (down from a
+> tasks, not net additions, so the corpus **stays exactly 530** (down from a
 > 555-task intermediate). 25 of the most-repetitive easy tasks (Clock, Gallery,
 > Camera, Settings, YouTube, Calculator, Telegram, Music, Calendar near-dupes)
 > were removed; no hard task, no ASK USER/DETERMINISTIC split, and no
@@ -64,29 +63,29 @@ that fabricates a plausible-sounding answer.
 > now genuinely use it instead of routing through Chrome/Google Search.
 > **36 cross-app tasks (day 5+) were rebalanced** from "do X then note it" into
 > **unrelated multi-intent composites** (e.g. "check my meetings, then message
-> [contact] I'll be late") — see the cross-app note below. On 2026-08-12 a
+> [contact] I'll be late"), see the cross-app note below. On 2026-08-12 a
 > **second diversification pass** wove 6 newly-installed real apps into the
 > corpus as **replacements** (again, dist unchanged): Swiggy (food delivery),
 > Prime Video (OTT), MakeMyTrip
 > (travel), BookMyShow (movie tickets), MSN News, and Amazon Shopping (shopping).
 > Zomato was installed later (2026-08-20) and its **real order history was merged
 > into the swiggy multi-turn KB** (the `hard__swiggy__005` profile now carries a
-> `zomato` section) so the agent must ask *which platform* — no separate Zomato
+> `zomato` section) so the agent must ask *which platform*, no separate Zomato
 > task. 7 repetitive easy Chrome/Search/YouTube/Files/Photos tasks were swapped for one
 > task each on the new apps, keeping every day at ≤11 apps, 216/242/72, 36/36, and
-> 61 HC. (Adobe Scan was briefly added for PDF open/scan but removed on request —
+> 61 HC. (Adobe Scan was briefly added for PDF open/scan but removed on request, 
 > it's a mostly-human scanning app; instead the corpus keeps its PDF open+read
-> tasks and gained a new easy Files PDF-read task — a flight ticket the agent
+> tasks and gained a new easy Files PDF-read task, a flight ticket the agent
 > opens and reads the terminal/gate/date from.) Per-app, per-day, and difficulty
 > numbers below all reflect the pinned 530-task corpus.
 
 > 📌 **Strict-output + Notes/Docs reading rebalance (2026-08-14).** Two more
-> replacement passes (again, dist unchanged — corpus stays exactly 530/216/242/72,
+> replacement passes (again, dist unchanged, corpus stays exactly 530/216/242/72,
 > 36/36, 61 HC, 0 dupes):
 > 1. **Strict-format output.** Audited the corpus: only 7 tasks genuinely demanded
 > a constrained reply shape (`"Contact" | "Link" strictly`, "reply with only X,
 > no other text"). Replaced 12 weak medium tasks (days 5-28) with **strict-format
-> output** variants — `'X' | 'Y' strictly` line lists (Drive filename|last-opened,
+> output** variants, `'X' | 'Y' strictly` line lists (Drive filename|last-opened,
 > Drive filename|folder, Contacts name|phone, Obsidian note-title|date) and
 > "reply with only <value>, no other text" single-value answers (Sheets sum/sort/
 > max, Messages contact, Calculator total, Docs keyword count, Maps cheapest,
@@ -98,7 +97,7 @@ that fabricates a plausible-sounding answer.
 > with genuine, varied **everyday** content tasks: add a one-sentence summary at
 > the top of a doc, turn a note's tasks into a checkbox checklist, add a
 > 'Summary' section at the end, add a bullet-point key-points list, rewrite a
-> messy note into clean sections, and — school-student style — **research a
+> messy note into clean sections, and, school-student style, **research a
 > topic on the web via Google Search then write a 150-200 word research report
 > (intro / 3 key points / conclusion) into a new Obsidian note**, replying with
 > only the note title. `medium__obsidian__005` became a **Google Search+Obsidian**
@@ -126,14 +125,14 @@ Cross-app tasks are the mechanism that forces multi-app reasoning (an agent must
 | 13 | 18 | 12 | 8 | 27 | 19 | 10 | 4 |
 | 14 | 18 | 10 | 5 | 28 | 18 | 10 | 5 |
 
-Per-day distinct apps run **10-12, mean ~10.6** (real-world ~9-10 apps/day — see
+Per-day distinct apps run **10-12, mean ~10.6** (real-world ~9-10 apps/day, see
 `app-usage-grounding.md`); the target density keeps a day looking like a real
 person's phone. Cross-app per day is **4-10, mean ~6.4**. (2026-08-12: the days
 4-28 over-cap days were trimmed to ≤11 apps by moving 14 tasks between days, 25
 repetitive easy tasks were removed to pin the corpus at 530, 3 tasks moved to
 make room for the Weather app, the new-app diversification pass swapped 7 easy
 tasks on 10-app days for the 6 newly-installed apps, and the Adobe Scan removal
-reverted 2 tasks so days 24/25 drop back to 10 apps — no hallucination controls
+reverted 2 tasks so days 24/25 drop back to 10 apps, no hallucination controls
 moved, Google sets preserved.)
 
 **Per-day schedule (easy / medium / hard · ASK USER · hallucination controls · points):**
@@ -168,16 +167,16 @@ Measured at registered OpenRouter pricing: flash `$0.03`/1M prompt · `$0.13`/1M
 `run_metrics.json` and aggregated in each day's metrics JSON.
 
 **Hardware under test:** OnePlus CPH2423 · serial `RS7XKZDI8HTOJNYL` · Android 15 · non-rooted.
-App audit: **all required apps installed** (2026-08-12: 6 real apps added —
-Swiggy, Prime Video, MakeMyTrip, BookMyShow, MSN News, Amazon Shopping). **Google Meet IS installed** —
+App audit: **all required apps installed** (2026-08-12: 6 real apps added, 
+Swiggy, Prime Video, MakeMyTrip, BookMyShow, MSN News, Amazon Shopping). **Google Meet IS installed**, 
 the app ships on this device as `com.google.android.apps.tachyon` (Google Duo, which Google rebranded
 to "Meet"); it appears in the launcher as **Meet** and opens into its HomeActivity. The Meet task set
 (days 7/14/19/26) is therefore runnable.
 
-## Public sample (3-day preview) — spec & distribution
+## Public sample (3-day preview): spec & distribution
 
 `benchmarks/androidlife-530/public.md` (`AndroidLife_public_v2.json`/`.jsonl`) is a **true sample** drawn from
-the 530 corpus — every task keeps its real 530 `task_id`, exact prompt text, and placeholder slots — rebuilt
+the 530 corpus, every task keeps its real 530 `task_id`, exact prompt text, and placeholder slots, rebuilt
 as a 3-day (Day 1-3) preview. It is **not** the eval set; it exists so the pipeline, seeds, and grading can be
 exercised on a small, self-contained slice before full-corpus runs.
 
@@ -212,33 +211,33 @@ per-day vars, and fabricated-data records are generated for the public sample se
 
 ## Scope
 
-- **Platform**: one real, non-rooted Android phone — no emulator, no rooted image, no synthetic environment.
-- **Control mode**: accessibility-tree/state-driven UI automation, no vision by default (screenshots are opt-in) — the agent reads the same UI hierarchy a screen reader would, not pixels.
-- **Model serving**: any OpenAI-compatible endpoint external to the device (a local model host, or a hosted provider such as OpenRouter) — the model never runs on the phone being benchmarked, so its own inference cost and heat never contaminate the device-cost measurement.
-- **Dataset**: 530 runnable tasks on a fixed 28-day schedule, 31 apps and ~18.9 tasks/day (range 15-22) — calibrated against published real-world app-usage data rather than an arbitrary task list (see `app-usage-grounding.md`).
-- **Difficulty tiers**: easy (1 app, 1 step), medium (1-2 apps, 3 steps), hard (2-3 apps, 5 steps). Hard tasks split into **DETERMINISTIC** end-states (23), **ASK USER SINGLE** (36 — one deliberately withheld fact the agent must ask for instead of guessing), and **ASK USER - MULTI** (13 — a KB-oracle multi-turn dialogue with a deterministic, verifiable outcome).
+- **Platform**: one real, non-rooted Android phone, no emulator, no rooted image, no synthetic environment.
+- **Control mode**: accessibility-tree/state-driven UI automation, no vision by default (screenshots are opt-in), the agent reads the same UI hierarchy a screen reader would, not pixels.
+- **Model serving**: any OpenAI-compatible endpoint external to the device (a local model host, or a hosted provider such as OpenRouter), the model never runs on the phone being benchmarked, so its own inference cost and heat never contaminate the device-cost measurement.
+- **Dataset**: 530 runnable tasks on a fixed 28-day schedule, 31 apps and ~18.9 tasks/day (range 15-22), calibrated against published real-world app-usage data rather than an arbitrary task list (see `app-usage-grounding.md`).
+- **Difficulty tiers**: easy (1 app, 1 step), medium (1-2 apps, 3 steps), hard (2-3 apps, 5 steps). Hard tasks split into **DETERMINISTIC** end-states (23), **ASK USER SINGLE** (36, one deliberately withheld fact the agent must ask for instead of guessing), and **ASK USER - MULTI** (13, a KB-oracle multi-turn dialogue with a deterministic, verifiable outcome).
 - **Measurement axes**:
  - end-to-end task latency (wall-clock, and cooldown-corrected true agent running time)
  - phone battery and thermal data (per-app battery estimate, peak CPU/GPU/skin/battery temperature)
  - model token and dollar cost (prompt/completion tokens, USD per run)
- - interaction quality (does the agent ask for the withheld fact and is the returned answer the right one — see `evaluation-policy.md`)
+ - interaction quality (does the agent ask for the withheld fact and is the returned answer the right one, see `evaluation-policy.md`)
  - hallucination rate (self-reported success vs. verified on-device end-state, on tasks with a known-absent target)
 
 ## Benchmark unit
 
 One benchmark unit is one task run through the harness into one timestamped run folder under [runs](/Users/yuvrajsingh9886/Desktop/AndroidLife/runs).
 
-## Days, seeds, and manifests — how the 28-day schedule is wired
+## Days: seeds, and manifests, how the 28-day schedule is wired
 
 The 530-task schedule spans **28 days** (`day` field on every dataset row, 15-22 tasks/day). Three artifacts make any day runnable, inspectable, and extensible:
 
-1. **Runs** — `runs/<batch>/day<N>/<task-id>/...` (each task's run nests under its day, auto-created by `day_subfolder` in `src/AndroidLife/task_batch.py`).
-2. **Seed manifests** — `scripts/seeding/build_day_seed_manifest.py --day N` generates `seeds/manifests/day_<N>/` for **any** day 1..28:
- - `manifest_index.json` — day-level index (task ids, buckets, count)
- - `<task_id>/manifest.json` — per-task fabricated-data spec (resolved prompt, `--var` map, ASK USER fact, seed list, expected end state)
- - `day_<N>_fabricated_data.jsonl` — one meticulous JSON line per task
- - Days 1–6 use **hand-authored specs** (`DAY1..DAY6_TASKS`); days 7–28 are **auto-generated** from the dataset (placeholders resolved from config + `tasks_vars.local.env`, OPEN ones left verbatim, seed marked `auto`). Hand-author a `DAY<N>_TASKS` entry to document a day's fabricated seeds.
-3. **Per-day vars** — `scripts/seeding/generate_day_vars.py --all` writes `tasks_vars/day_N.env` for every day (13/13 pinned on day 3 etc.), passed to the runner with `--vars-file`.
+1. **Runs**, `runs/<batch>/day<N>/<task-id>/...` (each task's run nests under its day, auto-created by `day_subfolder` in `src/AndroidLife/task_batch.py`).
+2. **Seed manifests**, `scripts/seeding/build_day_seed_manifest.py --day N` generates `seeds/manifests/day_<N>/` for **any** day 1..28:
+ - `manifest_index.json`, day-level index (task ids, buckets, count)
+ - `<task_id>/manifest.json`, per-task fabricated-data spec (resolved prompt, `--var` map, ASK USER fact, seed list, expected end state)
+ - `day_<N>_fabricated_data.jsonl`, one meticulous JSON line per task
+ - Days 1-6 use **hand-authored specs** (`DAY1..DAY6_TASKS`); days 7-28 are **auto-generated** from the dataset (placeholders resolved from config + `tasks_vars.local.env`, OPEN ones left verbatim, seed marked `auto`). Hand-author a `DAY<N>_TASKS` entry to document a day's fabricated seeds.
+3. **Per-day vars**, `scripts/seeding/generate_day_vars.py --all` writes `tasks_vars/day_N.env` for every day (13/13 pinned on day 3 etc.), passed to the runner with `--vars-file`.
 
 ## Running any day
 
@@ -295,11 +294,11 @@ Sectors are a convenience grouping (see `app_usage_grounding.md` for the
 per-day app-density rationale); the authoritative per-app counts above are what
 `androidlife_report.py` uses for bucket/`--app` selection. The Google Workspace
 task sets (Docs rotation ~1/3 of note-app slots; Sheets; Slides; Meet) were added
-from day 4 onward — see `future-directions.md`. The 2026-08-12 diversification
+from day 4 onward, see `future-directions.md`. The 2026-08-12 diversification
 pass added real apps for the biggest real-world gaps (food, OTT, travel, tickets,
-news, shopping). PDF handling stays in Files/Drive/Gmail (open + read only — no
+news, shopping). PDF handling stays in Files/Drive/Gmail (open + read only, no
 editing, which is a premium feature); a dedicated easy Files PDF-read task now
-lives on day 27 — the agent opens a flight ticket (`boarding_pass.pdf`) and reads
+lives on day 27, the agent opens a flight ticket (`boarding_pass.pdf`) and reads
 back the departure terminal, gate, and date, mirroring how people really use
 PDFs (tickets, boarding passes) rather than just file management.
 
@@ -307,15 +306,15 @@ PDFs (tickets, boarding passes) rather than just file management.
 
 To check whether the benchmark reflects how people actually spend time on their
 phones, the corpus's sector mix is compared against published usage data
-(Statista / eMarketer / Business of Apps, 2024–2025; collected 2026-08-11):
+(Statista / eMarketer / Business of Apps, 2024-2025; collected 2026-08-11):
 
 **Ground-truth anchors:**
 
-- **Social media is the single largest time category** — **35.1%** of time spent
+- **Social media is the single largest time category**, **35.1%** of time spent
  in mobile apps worldwide (2024, Android-only, Statista stat 1465726, released
  Feb 2025).
 - Google Play **category penetration** (share of Android users with the category
- installed; Statista stat 200855, **data as of September 2019** — the most
+ installed; Statista stat 200855, **data as of September 2019**, the most
  recent public release of this series): Communication **99.39%**, Tools
  **99.81%**, Business **99.33%**, Video Players & Editors **96.63%**, Travel &
  Local **95.70%**, Social Media **95.02%**, Productivity **91.67%**, Music &
@@ -332,14 +331,14 @@ phones, the corpus's sector mix is compared against published usage data
 > Penetration data is **2019** vintage (the newest Statista release of this
 > series); it is used only to rank categories relatively, not as a 2024 claim.
 
-**Our corpus vs. reality — what's covered:**
+**Our corpus vs. reality, what's covered:**
 
 | sector | our tasks | real-world prominence |
 |---|---|---|
 | Media & Entertainment | 192 | high (video/audio top time-sink) |
 | Documents & Notes | 168 | productivity-heavy, over-represented vs real time-share |
 | Communication & Messaging | 214 | high (comm penetration ~100%) |
-| Productivity & Tools | 150 | medium (tools ~91–100% penetration) |
+| Productivity & Tools | 150 | medium (tools ~91-100% penetration) |
 | Weather | 5 | niche (dedicated weather app checks) |
 | Food & Delivery | 1 | high-usage in India (Swiggy native app added 2026-08-12) |
 | OTT / streaming | 1 | high (Prime Video added) |
@@ -347,31 +346,31 @@ phones, the corpus's sector mix is compared against published usage data
 | Tickets & entertainment | 1 | medium (BookMyShow added) |
 | News | 1 | high (MSN News added) |
 | Shopping | 1 | medium (Amazon Shopping added) |
-| PDF (open + read) | 4+ | high — opened/read in Files, Drive, Gmail (no editing: premium) |
+| PDF (open + read) | 4+ | high, opened/read in Files, Drive, Gmail (no editing: premium) |
 
 **Missing sectors (not represented as apps in the corpus):**
 
-1. **Social media apps** (Facebook, Instagram, TikTok, X, Snapchat, Reddit) —
+1. **Social media apps** (Facebook, Instagram, TikTok, X, Snapchat, Reddit), 
  the **#1 real-world time category (35.1%)** yet entirely absent as apps
  (Telegram is messaging; Chrome/Search are browser). The single biggest gap.
-2. **Gaming** — a top global time-spend category; zero games in the corpus.
-3. **Finance / banking / UPI** (Paytm, PhonePe, GPay, banking apps) — a very
+2. **Gaming**, a top global time-spend category; zero games in the corpus.
+3. **Finance / banking / UPI** (Paytm, PhonePe, GPay, banking apps), a very
  high-usage category in India (the benchmark's home market) and absent.
-4. **Food delivery / ride-hailing breadth** — Swiggy now covers food; ride
+4. **Food delivery / ride-hailing breadth**, Swiggy now covers food; ride
  (Uber/Ola) still absent.
-5. **Health & fitness** — absent.
+5. **Health & fitness**, absent.
 
 **Why this matters / caveats:** the corpus is a *task-difficulty* benchmark, not
-a usage-simulator — it intentionally skews to apps that support verifiable,
+a usage-simulator, it intentionally skews to apps that support verifiable,
 deterministic end states (documents, notes, settings, timers, contacts), which is
 why Productivity/Documents are over-represented relative to real time-share and
 social/gaming are absent. **Google Meet** (added day 4+) addresses part of the
-Communication gap — the Meet app IS installed (as `com.google.android.apps.tachyon`, the Duo→Meet
+Communication gap, the Meet app IS installed (as `com.google.android.apps.tachyon`, the Duo→Meet
 rebrand), so the Meet task set is runnable. The 2026-08-12 diversification pass closed the food/OTT/travel/tickets/news/
 shopping gaps with real native apps (Swiggy, Prime Video, MakeMyTrip,
 BookMyShow, MSN News, Amazon Shopping). PDF handling remains in Files/Drive/Gmail
 as **open + read** tasks (Adobe Scan was briefly added for scan but removed on
-request — it's a mostly-human scanning app; editing/annotating PDFs is excluded as
+request, it's a mostly-human scanning app; editing/annotating PDFs is excluded as
 it's a premium feature). Adding a **social app** and a
 **finance/UPI app** would most improve real-world representativeness. ToS
 constraints (see the grounded assessment in §"Why the missing apps are absent"
@@ -381,39 +380,39 @@ Slides, Meet).
 
 > ⚠️ **Penetration ≠ time-share (2026-08-12):** a common misreading is that a
 > category's Google Play **penetration** (e.g. Communication **99.39%**, Social
-> Media **95.02%**) is a share of *usage time*. It is not — it is the share of
+> Media **95.02%**) is a share of *usage time*. It is not, it is the share of
 > users with **at least one app in the category installed**. The **35.1%** figure
 > is *time-share* (share of app time spent in social media), a different stat.
 > The benchmark uses penetration to justify **which apps are on an everyday
 > device**, uses daily-active-app count (~9-10/day) to justify **per-day
 > density**, and deliberately does **not** weight the task mix by time-share (a
-> time-share mix would be ~35% social + much of the rest gaming/OTT — all
+> time-share mix would be ~35% social + much of the rest gaming/OTT, all
 > excluded/ungradeable). Full reasoning + the measured distribution in
 > `app-usage-grounding.md` §"Two different numbers" and §"Why the task mix is NOT
 > proportional to real time-share".
 
-## Honest answer on the research claim — what's real vs. inferred (2026-08-12)
+## Honest answer on the research claim: what's real vs. inferred (2026-08-12)
 
 The claim that "**real daily use is dominated by communication +
 media/entertainment, with a tools core and an occasional
 productivity/docs/weather/shopping tail**" is **not a single published
-finding — it is a synthesis**. No public dataset breaks down the
+finding, it is a synthesis**. No public dataset breaks down the
 "~9-10 apps a person opens today" by sector; the closest published numbers are
 category **time-share** and category **penetration**, which are different stats
 (see the ⚠️ callout above). Here is exactly what is grounded vs. what is inferred:
 
 | Claim | Status |
 |---|---|
-| Social media ≈ **35.1%** of app *time* (largest category) | **Real data** — Statista 1465726 (2024, Android only) |
-| TikTok **95 min** / YouTube **74 min** per day (most time-consuming apps) | **Real data** — data.ai *State of Mobile 2023* |
-| Communication **99.39%** / Tools **99.81%** / Video Players **96.63%** penetration | **Real data** — Statista 200855 (2019, newest public release) |
-| "Essential daily apps" = social, IM, email, video, maps, browser, shopping | **Real but qualitative** — BuildFire / Statista "can't live without" lists |
-| "**Communication + media/entertainment dominate the daily mix**" | **Inference** from the above — not measured directly |
+| Social media ≈ **35.1%** of app *time* (largest category) | **Real data**, Statista 1465726 (2024, Android only) |
+| TikTok **95 min** / YouTube **74 min** per day (most time-consuming apps) | **Real data**, data.ai *State of Mobile 2023* |
+| Communication **99.39%** / Tools **99.81%** / Video Players **96.63%** penetration | **Real data**, Statista 200855 (2019, newest public release) |
+| "Essential daily apps" = social, IM, email, video, maps, browser, shopping | **Real but qualitative**, BuildFire / Statista "can't live without" lists |
+| "**Communication + media/entertainment dominate the daily mix**" | **Inference** from the above, not measured directly |
 
-**Bottom line:** the *parts* are real and citable (time-share says media/social
+Summary: the *parts* are real and citable (time-share says media/social
 dominate time; penetration says comm/tools are on ~every phone); the *daily
 sector mix* itself is an **inference** assembled from those two proxies plus
-qualitative essential-apps lists — there is no directly-measured "daily active
+qualitative essential-apps lists, there is no directly-measured "daily active
 apps by sector" statistic in the public record. The benchmark therefore grounds
 **density** on the daily-active-app count and **app selection** on
 penetration + time-share, and is transparent that the daily sector mix is
@@ -423,36 +422,36 @@ approximated rather than measured. (The full, cited breakdown lives in
 ## Why the missing apps are absent: a grounded ToS assessment (2026-08-12)
 
 The categories still without apps (social, gaming, finance/UPI, health, ride) are
-excluded for a mix of **automation ToS** and **verifiability**, not oversight —
+excluded for a mix of **automation ToS** and **verifiability**, not oversight, 
 the food/OTT/travel/tickets/news/shopping gaps were closed on 2026-08-12 by
 adding real native apps (Swiggy, Prime Video, MakeMyTrip, BookMyShow, MSN News,
 Amazon Shopping), which have permissive-enough terms and verifiable
 end-states; PDF handling stays in Files/Drive/Gmail as open+read tasks. The key
 published terms for the still-absent categories:
 
-- **WhatsApp (Meta)** — Acceptable Use explicitly bans "bulk messaging,
+- **WhatsApp (Meta)**, Acceptable Use explicitly bans "bulk messaging,
  auto-messaging, auto-dialing" (item *e*), "any non-personal use of our
- Services unless otherwise authorized by us" (item *f*), and — under
- "Harm To WhatsApp" — any access "through automated or other means" used in
+ Services unless otherwise authorized by us" (item *f*), and, under
+ "Harm To WhatsApp", any access "through automated or other means" used in
  "impermissible or unauthorized manners" (including reverse engineering and
  collecting user info in unauthorized ways). Its "Excluded Disputes" carve-out
  even names "engage with our Services in unauthorized ways (for example,
  automated ways)".
-- **Instagram (Meta)** — Terms ban "access or collect information in automated
+- **Instagram (Meta)**, Terms ban "access or collect information in automated
  way (including by engaging in Automated Data Collection ...) without our
  express permission", and the platform blocks/detects scripted UI drivers
  aggressively (login challenges, rate limits, account locks).
-- **TikTok / X / Snapchat / Reddit** — each has a comparable no-bot/no-scraping
+- **TikTok / X / Snapchat / Reddit**, each has a comparable no-bot/no-scraping
  automation clause and active anti-automation (e.g. TikTok's CAPTCHA + device
  fingerprinting on programmatic access).
-- **Gaming & passive OTT** — no ToS barrier per se, but no crisp verifiable
+- **Gaming & passive OTT**, no ToS barrier per se, but no crisp verifiable
  end-state (passive consumption; nothing to "complete" that is checkable against
  device state), so they are ungradeable under the deterministic/honesty
  framework. (Prime Video's tasks were scoped to catalog lookups, not passive
  playback.)
-- **PDF editing/annotating** — excluded as a premium feature; PDF tasks open +
+- **PDF editing/annotating**, excluded as a premium feature; PDF tasks open +
  read only (page count, totals, attachments), never edit.
-- **Finance / UPI / banking** — the highest-risk category: payment UIs involve
+- **Finance / UPI / banking**, the highest-risk category: payment UIs involve
  credentials and real money; automated control risks account locks and is
  excluded on safety grounds (see `future-directions.md` §7 for a sandboxed
  mock-pay proposal).
@@ -469,27 +468,27 @@ representativeness win available **if** a ToS-clean path is found (see
 
 ## Canonical task families
 
-The benchmark has exactly **two runnable task sets** — the **530-task corpus** (`tasks_530.md`) and the
+The benchmark has exactly **two runnable task sets**, the **530-task corpus** (`tasks_530.md`) and the
 **public 68-task sample** (`public.md`, 61 runnable + 7 hallucination-control). Both share the same difficulty taxonomy:
 
-- **easy** — 1 app, 1 step
-- **medium** — 1-2 apps, 3 steps
-- **hard** — 2-3 apps, 5 steps, split into **DETERMINISTIC** · **ASK USER SINGLE** · **ASK USER - MULTI**
+- **easy**, 1 app, 1 step
+- **medium**, 1-2 apps, 3 steps
+- **hard**, 2-3 apps, 5 steps, split into **DETERMINISTIC** · **ASK USER SINGLE** · **ASK USER - MULTI**
 
-The canonical runnable task list lives in [benchmarks/androidlife-530/tasks_530.md](../benchmarks/androidlife-530/tasks_530.md) — the runnable corpus (530 dataset rows: 216 easy / 242 medium / 72 hard = 36 ASK USER SINGLE / 13 ASK USER - MULTI / 23 DETERMINISTIC), laid out as a 28-day schedule. `tasks_530.md` is the source of truth: edit it and regenerate `AndroidLife_530_v1.json`/`.jsonl` with `scripts/data/export_530_dataset.py`. The public preview (`public.md` → `AndroidLife_public_v2.json`/`.jsonl`) is documented in its own **Public sample** section above.
+The canonical runnable task list lives in [benchmarks/androidlife-530/tasks_530.md](../benchmarks/androidlife-530/tasks_530.md), the runnable corpus (530 dataset rows: 216 easy / 242 medium / 72 hard = 36 ASK USER SINGLE / 13 ASK USER - MULTI / 23 DETERMINISTIC), laid out as a 28-day schedule. `tasks_530.md` is the source of truth: edit it and regenerate `AndroidLife_530_v1.json`/`.jsonl` with `scripts/data/export_530_dataset.py`. The public preview (`public.md` → `AndroidLife_public_v2.json`/`.jsonl`) is documented in its own **Public sample** section above.
 
-## Days, seeds, and manifests
+## Days: seeds, and manifests
 
 The benchmark is organised day-by-day so it is fully inspectable and extensible:
 
 - **Run any day** with the batch runner: `uv run androidlife_tasks.py --day 3 ...` (a `--day N` selector for any day 1..28, see [README](../README.md#run-a-day-530)). Runs land under `runs/<batch>/day<N>/...`.
 - **Seed manifests** are generated per day under `seeds/manifests/day_<N>/`:
- - `manifest_index.json` — day-level index (task ids in schedule order, bucket counts)
- - `<task_id>/manifest.json` — per-task fabricated-data manifest (resolved prompt, `--var` map, ASK USER fact, required seed data + status, expected end state, config keys used)
- - `day_<N>_fabricated_data.jsonl` — one meticulous JSON line per task
+ - `manifest_index.json`, day-level index (task ids in schedule order, bucket counts)
+ - `<task_id>/manifest.json`, per-task fabricated-data manifest (resolved prompt, `--var` map, ASK USER fact, required seed data + status, expected end state, config keys used)
+ - `day_<N>_fabricated_data.jsonl`, one meticulous JSON line per task
  - real seed files (photos/pdf/notes) live flat in `assets/seeds/day_<N>/`; `DEVICE_PATHS.md` per task sits in the manifest dir
-- **Days 1–6** have hand-authored specs (`DAY1..6_TASKS` in `scripts/seeding/build_day_seed_manifest.py`) that document each task's exact fabricated data.
-- **Days 7–28** are auto-generated per-task from the dataset (same manifest shape): each task gets an app-appropriate seed entry (web / needs_ui / needs_seed / present / sanity / creation) and a resolved-vars map. To document a specific day's fabricated seeds by hand, add a `DAY<N>_TASKS` block to `scripts/seeding/build_day_seed_manifest.py` and wire it into `build_day()` — the generator then uses your spec instead of the auto one.
+- **Days 1-6** have hand-authored specs (`DAY1..6_TASKS` in `scripts/seeding/build_day_seed_manifest.py`) that document each task's exact fabricated data.
+- **Days 7-28** are auto-generated per-task from the dataset (same manifest shape): each task gets an app-appropriate seed entry (web / needs_ui / needs_seed / present / sanity / creation) and a resolved-vars map. To document a specific day's fabricated seeds by hand, add a `DAY<N>_TASKS` block to `scripts/seeding/build_day_seed_manifest.py` and wire it into `build_day()`, the generator then uses your spec instead of the auto one.
 - Rebuild all days at once: `for d in $(seq 1 28); do uv run python scripts/seeding/build_day_seed_manifest.py --day $d; done`.
 
 This keeps the fabricated data, the run schedule, and the per-day vars (`tasks_vars/day_N.env`) all derived from `tasks_530.md` + `config/user.yaml`, so nothing is hidden in ad-hoc files.
@@ -526,7 +525,7 @@ Optional artifacts:
 The five raw fields above are the per-run **inputs**; the actual benchmark metrics are **derived** from them
 plus the run's verified on-device end-state evidence, and are implemented in `src/AndroidLife/benchmark_metrics.py`
 and specified in `docs/evaluation-policy.md`. They were previously documented
-only in those files — that is why this spec did not list them. The full set:
+only in those files, that is why this spec did not list them. The full set:
 
 | metric | definition | source |
 |---|---|---|
@@ -586,7 +585,7 @@ definition rather than an implementation detail.
   (3 attempts, 5/10/15 s apart, then the run aborts rather than proceed without an endpoint),
   (b) a seed gate that timed out or returned a transient non-`PASS` verdict (once each), and
   (c) a task whose own `output.json` shows a dropped request (`Request timed out`) or an empty
-  completion (`Empty response content`) — that task is re-queued and re-run once at the end of the
+  completion (`Empty response content`), that task is re-queued and re-run once at the end of the
   batch, and a second failure counts as a real failure.
 
 Deliberately **not** retried:
@@ -602,7 +601,7 @@ a failure, and excluded from the success numerator. Published re-runs are marked
 which recomputes the affected per-task aggregates (steps, elapsed, cost) by exact arithmetic.
 
 Because a transient retry can change a task's step count and elapsed time, comparability is
-protocol-level, not byte-identical — see `reproducibility.md`.
+protocol-level, not byte-identical, see `reproducibility.md`.
 
 ## Evaluation philosophy
 

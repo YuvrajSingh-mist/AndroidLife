@@ -1,4 +1,4 @@
-# scripts/ — Command Index
+# scripts/: command index
 
 Scripts are grouped into subfolders by function. **Run everything from the repo root**
 (the directory that contains `pyproject.toml` / `uv.lock`). Paths in examples are
@@ -13,7 +13,7 @@ uv run androidlife-tasks --help   # [project.scripts] entrypoint
 ```
 
 Harness pin: **`mobilerun==0.6.15`**. Tested host installs: **MacBook Air (M1, 2020)** and
-**Mac mini (M4, 2025, 16 GB)** — see the top-level [README](../README.md).
+**Mac mini (M4, 2025, 16 GB)**: see the top-level [README](../README.md).
 
 ## Layout
 
@@ -25,9 +25,9 @@ Harness pin: **`mobilerun==0.6.15`**. Tested host installs: **MacBook Air (M1, 2
 | [`data/`](data/) | Dataset export (`tasks_530.md` → JSON/JSONL + public preview) |
 | [`eval/`](eval/) | Metrics, hallucination eval, e2e check |
 | [`tools/`](tools/) | Infrastructure: LLM proxy, device health, provider guard, pricing, app audit |
-| [`llm/`](llm/) | Local llama.cpp: model-agnostic `serve_gguf.sh`, `download_ggufs.sh` — see [`llm/README.md`](llm/README.md) |
+| [`llm/`](llm/) | Local llama.cpp: model-agnostic `serve_gguf.sh`, `download_ggufs.sh`: see [`llm/README.md`](llm/README.md) |
 
-## ▶️ `run/` — entrypoints
+## `run/`: entrypoints
 
 | Script | What it does |
 |---|---|
@@ -35,7 +35,7 @@ Harness pin: **`mobilerun==0.6.15`**. Tested host installs: **MacBook Air (M1, 2
 | `smoke_test.sh` | Pre-flight: prerequisites, LLM server + real completion, wired/wireless ADB + device health, one real one-step agent run. Run before any benchmark. |
 | `run_tests.sh` | Thin `pytest` wrapper for the test suite. |
 
-## 🚀 `setup.py` — one-command onboarding
+## `setup.py`: one-command onboarding
 
 Turns the whole "new machine + new phone" flow into a single guided command
 (each stage is idempotent and safe to re-run):
@@ -57,7 +57,7 @@ Stages: `prerequisites` (adb/uv/python) → `deps` (uv sync) → `env`
 manifests) → `day-vars` (per-day `tasks_vars/day_N.env`) → `seed`/`verify`
 (mutate/check the phone for a day).
 
-## 🌱 `seeding/` — seeding & provisioning
+## `seeding/`: seeding and provisioning
 
 | Script | What it does |
 |---|---|
@@ -69,7 +69,7 @@ manifests) → `day-vars` (per-day `tasks_vars/day_N.env`) → `seed`/`verify`
 | `verify_config.py` | Verify `config/user.yaml` resolves every placeholder / ASK USER fact / seed key the dataset needs. |
 | `generate_day_vars.py` | Generate per-day `tasks_vars/day_N.env` files from the shared `tasks_vars.local.env`. |
 
-## 📊 `data/` — dataset export
+## `data/`: dataset export
 
 | Script | What it does |
 |---|---|
@@ -77,7 +77,7 @@ manifests) → `day-vars` (per-day `tasks_vars/day_N.env`) → `seed`/`verify`
 | `export_530_markdown.py` | Regenerate the markdown schedule (tasks_530.md) from the dataset / template. |
 | `export_public_dataset.py` | Build the public preview dataset (`AndroidLife_public_v2.json`), merging ask_user facts. |
 
-## 📈 `eval/` — metrics, evaluation & reports
+## `eval/`: metrics, evaluation, and reports
 
 | Script | What it does |
 |---|---|
@@ -85,7 +85,7 @@ manifests) → `day-vars` (per-day `tasks_vars/day_N.env`) → `seed`/`verify`
 | `eval_hallucination_controls.py` | Grade HC tasks with DeepEval DAGMetric (full agent log) into an eval report. |
 | `e2e_askuser_phoenix.py` | End-to-end check of the ask_user + Phoenix tracing path. |
 
-## 🛠 `tools/` — infrastructure
+## `tools/`: infrastructure
 
 | Script | What it does |
 |---|---|
@@ -111,5 +111,5 @@ manifests) → `day-vars` (per-day `tasks_vars/day_N.env`) → `seed`/`verify`
 ### Removed legacy one-shots
 
 Former migration helpers (`convert_*`, `remove_*`, `watch_and_upload_public.py`,
-`patch_reports_hc_usage.py`, etc.) were deleted — use `upload_public_runs_hf.py`
+`patch_reports_hc_usage.py`, etc.) were deleted: use `upload_public_runs_hf.py`
 for HF uploads and live eval scripts for HC/reports.
