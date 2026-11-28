@@ -1,31 +1,28 @@
-# Getting started — study this repo
+# Getting started: study this repo
 
-**AndroidLife** measures Android agents on a real phone (OnePlus CPH2423) — open-weight LLMs via API and a path to on-device SLMs, driven by MobileRun (Droidrun)
+**AndroidLife** measures Android agents on a real phone (OnePlus CPH2423), open-weight LLMs via API and a path to on-device SLMs, driven by MobileRun (Droidrun)
 over everyday apps. Read this page first, then dive into the linked docs.
 
-Commands use **repo-relative paths** — `cd` into your clone first. Resolve the phone with
+Commands use **repo-relative paths**, `cd` into your clone first. Resolve the phone with
 `export S="$(adb devices | awk '/\tdevice$/{print $1; exit}')"` (no hard-coded host IP).
 Harness install exercised on **MacBook Air (M1, 2020)** and **Mac mini (M4, 2025, 16 GB)**.
 
 ## What to learn (in order)
 
-1. **[README.md](../README.md)** — what the harness is, quick start, public vs 530.
-2. **This page** — mental model + where artifacts live.
-3. **[docs/benchmark-spec-public.md](benchmark-spec-public.md)** — the **60-task public**
+1. **[README.md](../README.md):** harness, quick start, public vs 530.
+2. **This page:** mental model and where artifacts live.
+3. **[docs/benchmark-spec-public.md](benchmark-spec-public.md):** the **60-task public**
  evaluation set (what the website leaderboard uses).
-4. **[docs/evaluation-policy.md](evaluation-policy.md)** — how PASS / FAIL / hallucination
- are graded (manual audit is ground truth).
-5. **[docs/fabricated-test-data.md](fabricated-test-data.md)** — why seeds exist and what
- ADB can vs cannot plant.
-6. **[docs/device-reset-and-seed.md](device-reset-and-seed.md)** — reset + seed **commands**
+4. **[docs/evaluation-policy.md](evaluation-policy.md):** PASS / FAIL / hallucination grading (manual audit is ground truth).
+5. **[docs/fabricated-test-data.md](fabricated-test-data.md):** what seeds exist and what ADB can plant.
+6. **[docs/device-reset-and-seed.md](device-reset-and-seed.md):** reset + seed **commands**
    (public **benchmark** vs full **dataset** called out separately). Edge cases:
    [`.agents/skills/reset-phone/SKILL.md`](../.agents/skills/reset-phone/SKILL.md).
    Batch launch lives in the [README](../README.md#run-the-public-60-operator-path) (not the site).
-7. **[docs/reproducibility.md](reproducibility.md)** — what “reproducible” means here
- (protocol, not bitwise-identical live-phone runs).
-8. **[docs/cli-reference.md](cli-reference.md)** — flags, detach/resume, model notes.
-9. **[docs/naming.md](naming.md)** — AndroidLife vs AndroidLife aliases (package / CLI / env).
-10. **[docs/HANDOFF.md](HANDOFF.md)** — current run state (maintainers; may be mid-session stale).
+7. **[docs/reproducibility.md](reproducibility.md):** protocol reproducibility (not bitwise-identical runs).
+8. **[docs/cli-reference.md](cli-reference.md):** flags, detach/resume, model notes.
+9. **[docs/naming.md](naming.md):** package / CLI / env names.
+10. **[docs/HANDOFF.md](HANDOFF.md):** maintainer run state (may be stale).
 
 ## Two corpora
 
@@ -38,7 +35,7 @@ The website leaderboard and trajectory browser are built from **public** runs on
 
 ## TEXT vs VISION
 
-- **TEXT** (default): accessibility tree only — no `--vision`.
+- **TEXT** (default): accessibility tree only, no `--vision`.
 - **VISION**: `--vision` adds a screenshot every step (a11y + image).
 
 Same dataset either way; treat them as separate leaderboard rows.
@@ -61,7 +58,7 @@ reset_phone.py --profile public_v2 --apply
 Detached launch (survives Cursor/terminal exit):
 
 ```bash
-# Prefer Popen(start_new_session=True, stdin=DEVNULL) — see README — or:
+# Prefer Popen(start_new_session=True, stdin=DEVNULL); see README; or:
 nohup … < /dev/null > batch-$RUN_TS.log 2>&1 &
 ```
 
@@ -94,5 +91,5 @@ Canonical entrypoints are listed in [`scripts/README.md`](../scripts/README.md).
 `website/tools/build_public_traj_from_hf.py`, `website/tools/build_site_data.mjs`.
 
 One-shot migration/upload helpers under `scripts/tools/` (convert_*, remove_*, recover_*,
-send_coupon_*, etc.) are **not** part of the steady-state path — keep them only if you
+send_coupon_*, etc.) are **not** part of the steady-state path, keep them only if you
 still need that migration; do not treat them as required reading.

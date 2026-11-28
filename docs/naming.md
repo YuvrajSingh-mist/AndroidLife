@@ -1,6 +1,6 @@
 # Naming: AndroidLife
 
-**Product name:** AndroidLife
+Canonical package names, CLIs, env vars, and dataset paths.
 
 ## Canonical names
 

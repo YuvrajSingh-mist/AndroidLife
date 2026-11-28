@@ -8,14 +8,14 @@ Return the benchmark phone (reference: OnePlus CPH2423) to a known baseline, the
 
 | Tier | When | Profile / seeds | Launch |
 |---|---|---|---|
-| **Public benchmark (60)** | Before every scored public batch | `public_v2` + days **1–3** + enrich notes + public PDFs + verify (§2–§4 below) | [README · Run the public 60](../README.md#run-the-public-60-operator-path) |
-| **Full dataset (530)** | Before each day / campaign slice on the 28-day schedule | Reset to undo agent side-effects, then `seed_data.py --day N` + day verify — **not** the public enrich/PDF path | [README · 530-day schedule](../README.md#530-day-schedule-optional) |
+| **Public benchmark (60)** | Before every scored public batch | `public_v2` + days **1-3** + enrich notes + public PDFs + verify (§2-§4 below) | [README · Run the public 60](../README.md#run-the-public-60-operator-path) |
+| **Full dataset (530)** | Before each day / campaign slice on the 28-day schedule | Reset to undo agent side-effects, then `seed_data.py --day N` + day verify, **not** the public enrich/PDF path | [README · 530-day schedule](../README.md#530-day-schedule-optional) |
 
 `public_v2` is for the **public benchmark only**. Do not treat public enrich/PDF steps as a stand-in for the full 530 corpus.
 
 ---
 
-## Public benchmark (60-task) — full sequence
+## Public benchmark (60-task): full sequence
 
 The sections below are the public-60 operator path.
 
@@ -26,7 +26,7 @@ test -n "$S" || { echo "No adb device in 'device' state — connect/pair first";
 echo "Using serial: $S"
 ```
 
-Maintainer note: wireless debugging ports change after re-pair; Tailscale / LAN IPs are **not** portable — always resolve `$S` from `adb devices` on your machine.
+Maintainer note: wireless debugging ports change after re-pair; Tailscale / LAN IPs are **not** portable, always resolve `$S` from `adb devices` on your machine.
 
 Operator skill with edge cases / UI-only checks:
 [`.agents/skills/reset-phone/SKILL.md`](../.agents/skills/reset-phone/SKILL.md) ·
@@ -68,7 +68,7 @@ uv run python scripts/seeding/fabricate_public_pdfs.py --serial "$S" # Invoice +
 ```
 
 Re-seed **tomorrow afternoon** conflicts (`easy__calendar__002`). **`reset_phone.py --apply`
-now does this automatically** — the pair is a `public_v2.seed_calendar_events` entry anchored
+now does this automatically**, the pair is a `public_v2.seed_calendar_events` entry anchored
 to `run-day + 1`. Use this snippet only to repair it by hand, or when `--apply` cannot run:
 
 ```bash
@@ -97,7 +97,7 @@ print("seeded", tomorrow, "on", S)
 PY
 ```
 
-## 4. Verify (gate — do not launch on FAIL)
+## 4. Verify (gate: do not launch on FAIL)
 
 ```bash
 uv run python scripts/seeding/reset_phone.py --serial "$S" --profile public_v2 --verify-only
@@ -106,7 +106,7 @@ for d in 1 2 3; do
 done
 ```
 
-Expect **RESULT PASS** on baseline and each day. Operator WARNs (Photos caption, Drive doc, etc.) are UI/cloud — see pre-run checklist.
+Expect **RESULT PASS** on baseline and each day. Operator WARNs (Photos caption, Drive doc, etc.) are UI/cloud, see pre-run checklist.
 
 ## 5. After cancel / wipe a run
 
@@ -119,7 +119,7 @@ rm -f "assets/runs/public/batch-<RUN_TS>.log" "assets/runs/public/phoenix-<RUN_T
 
 ---
 
-## Full dataset (530) — per-day outline
+## Full dataset (530): per-day outline
 
 For a day `N` on the 28-day schedule (details / edge cases: [`.agents/skills/reset-phone/SKILL.md`](../.agents/skills/reset-phone/SKILL.md)):
 
@@ -131,7 +131,7 @@ uv run python scripts/seeding/reset_phone.py --serial "$S" --profile public_v2 -
 
 uv run python scripts/seeding/seed_data.py --serial "$S" --day "$N"
 uv run python scripts/seeding/verify_day1_seeds.py --serial "$S" --day "$N"
-# finish any UI/cloud seeds for that day’s tasks (pre-run-checklist.md), then launch:
+# finish any UI/cloud seeds for that day’s tasks (pre-run-checklist.md): then launch:
 #   README → “530-day schedule (optional)”
 ```
 

@@ -8,13 +8,13 @@ Prefer **three separate clips**. Numbers below match the published manual-audit 
 ## MASTER VISUAL PROMPT (prepend to every clip)
 
 Create a premium 9:16 vertical product-marketing sequence for "AndroidLife".
-Look like a human-made Apple/editorial product still - NOT a generic AI research video.
+Look like a human-made Apple or editorial product still, not a generic AI research video.
 
 Visual identity:
 - Soft light-gray studio background (#e8e8ea), gentle falloff, no glow orbs
 - Realistic black Android phone with soft physical shadow
 - Editorial typography: high-contrast serif headlines + quiet system sans labels
-- Eyebrow labels like " -  A DAY IN THE LIFE"
+- Eyebrow labels like "A DAY IN THE LIFE"
 - Floating white callout cards with soft drop shadows (magnified UI / metrics)
 - Micro captions: "No speed-up · 1×" / "CONTROL · 0:00"
 - Color is almost monochrome; functional color only when needed (green check, red fail)
