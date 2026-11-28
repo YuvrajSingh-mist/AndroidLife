@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#
+# Start the AndroidLife website locally.
+#
+# Works from any directory:
+#   ./launch                 # from the repo root
+#   npm run launch           # from the repo root, or any folder under it
+#   androidlife-launch       # from anywhere, after: npm link  (run once in this repo)
+#
+# PORT / HOST are passed through to androidlife-website/serve.sh.
+
+set -euo pipefail
+
+# Resolve through npm-link symlinks so this still finds the checkout when
+# invoked as `androidlife-launch` from a random cwd.
+source="${BASH_SOURCE[0]}"
+while [ -L "$source" ]; do
+  dir="$(cd -P "$(dirname "$source")" && pwd)"
+  source="$(readlink "$source")"
+  [[ "$source" != /* ]] && source="$dir/$source"
+done
+root="$(cd -P "$(dirname "$source")" && pwd)"
+
+serve="$root/androidlife-website/serve.sh"
+if [ ! -x "$serve" ]; then
+  echo "launch: missing $serve" >&2
+  echo "  Is this the AndroidLife checkout?" >&2
+  exit 1
+fi
+
+exec "$serve" "$@"

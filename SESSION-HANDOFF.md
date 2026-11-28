@@ -1,7 +1,7 @@
-# Session handoff — DrainBench300 (read this first in a new chat)
+# Session handoff — AndroidLife (read this first in a new chat)
 
 **Written:** 2026-09-25 ~12:57 IST  
-**Repo:** `/Users/yuvrajsingh1/Data/DrainBench300`  
+**Repo:** `/Users/yuvrajsingh1/Data/AndroidLife`  
 **Purpose:** Untracked continuity doc so a new agent session can resume without rediscovering context.  
 **Do not commit this file** unless the owner asks.
 
@@ -72,7 +72,7 @@
 Seed stamp is still **`seeded_on: 2026-09-24`** (`.seed_state.json`) → **stale**.
 
 ```bash
-cd /Users/yuvrajsingh1/Data/DrainBench300
+cd /Users/yuvrajsingh1/Data/AndroidLife
 adb connect 100.108.15.119:5555
 # Phoenix must be up (prefer detached start_new_session so it survives the shell):
 #   python3 -c 'import subprocess; subprocess.Popen(["uv","run","python","scripts/run/start_phoenix.py","--public","--no-open"], start_new_session=True, ...)'
