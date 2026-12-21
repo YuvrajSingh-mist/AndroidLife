@@ -126,7 +126,7 @@ FOOTER = """<footer>
       <a href="{p}pages/arena.html">Arena</a>
     </div>
     <p><strong>AndroidLife</strong> &nbsp;&middot;&nbsp; real-phone Android agent benchmark &nbsp;&middot;&nbsp; GitHub Pages ready</p>
-    <p><em>Built by Yuvraj Singh.</em></p>
+    <p><em>Built by <a href="https://yuvrajsingh.io/" target="_blank" rel="noopener">Yuvraj Singh</a>.</em></p>
     <p class="footnote">For business inquiries, contact <a href="mailto:yuvraj.mist@gmail.com">yuvraj.mist@gmail.com</a>.</p>
   </div>
 </footer>"""
